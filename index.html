@@ -259,6 +259,7 @@ footer a{color:var(--naranja)}
 
   <div class="form-card" id="cajaForm">
     <div class="aviso" id="aviso"></div>
+    <div class="aviso" id="avisoPrueba" style="background:#FEF5E7;color:#7E5109;border:1px solid #F5D08A"></div>
 
     <div class="grid2">
       <div class="campo">
@@ -270,6 +271,12 @@ footer a{color:var(--naranja)}
         <input type="tel" id="telefono" placeholder="0991234567" autocomplete="tel">
         <div class="ayuda">Aquí te enviamos la confirmación.</div>
       </div>
+    </div>
+
+    <div class="campo">
+      <label for="email">Correo electrónico <span style="font-weight:400;opacity:.6">(opcional)</span></label>
+      <input type="email" id="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">
+      <div class="ayuda">Si lo dejas, te llega la confirmación al instante con la dirección y el mapa.</div>
     </div>
 
     <div class="grid2">
@@ -352,9 +359,10 @@ footer a{color:var(--naranja)}
       <div class="admin-barra">
         <div class="campo">
           <label for="filtro">Filtrar por fecha</label>
-          <input type="date" id="filtro" onchange="pintarTabla()">
+          <input type="date" id="filtro" onchange="filtrar()">
         </div>
-        <button class="btn-ghost" onclick="document.getElementById('filtro').value='';pintarTabla()">Ver todas</button>
+        <button class="btn-ghost" onclick="document.getElementById('filtro').value='';filtrar()">Ver todas</button>
+        <button class="btn-ghost" onclick="pintarTabla()">Actualizar</button>
         <button class="btn-ghost" onclick="exportar()">Descargar CSV</button>
       </div>
       <div class="tabla-wrap" id="tablaWrap"></div>
@@ -371,80 +379,109 @@ footer a{color:var(--naranja)}
 <script>
 /* ══════════════ CONFIGURACIÓN — edita solo esto ══════════════ */
 const CONFIG = {
-  WA_ASESORANTHO : '593963701241',   // WhatsApp que recibe las notificaciones (sin + ni espacios)
-  CLAVE_ADMIN    : 'antho2026',      // cámbiala antes de publicar
-  CUPOS_POR_HORA : 2,                // citas máximas por horario
+  // Pega aquí la URL del Apps Script (termina en /exec).
+  // Si la dejas vacía, la página corre en MODO PRUEBA: guarda en este navegador
+  // y los cupos NO se comparten con nadie. Solo sirve para ver el diseño.
+  API_URL        : 'https://script.google.com/macros/s/AKfycbxq3-4x37q5tmyoUvbB-oYXMN4NDq_rqDSALxK6w6pvJu30E5fSZCyjgaEalvS4cEqV/exec',
+
+  WA_ASESORANTHO : '593963701241',   // WhatsApp que recibe el aviso (sin + ni espacios)
+  CUPOS_POR_HORA : 2,                // debe coincidir con CFG.CUPOS_POR_HORA del Apps Script
   HORA_INICIO    : '09:00',
   HORA_FIN       : '13:30',
-  MINUTOS        : 30,               // duración/espaciado de cada bloque
-  DIAS_MAX       : 30,               // hasta cuántos días adelante se puede agendar
-  DIAS_HABILES   : [1,2,3,4,5],      // 0=domingo ... 6=sábado
-  API_URL        : ''                // ← pega aquí la URL de Google Apps Script cuando la tengas
+  MINUTOS        : 30,
+  DIAS_MAX       : 30,
+  DIAS_HABILES   : [1,2,3,4,5]       // 0=domingo ... 6=sábado
 };
 /* ═════════════════════════════════════════════════════════════ */
 
 const LLAVE = 'antho_citas_v1';
-let personas = 1, slotSel = '', ultima = null;
+const MODO_PRUEBA = !CONFIG.API_URL;
+let personas = 1, slotSel = '', token = '';
 
-/* ---------- Almacenamiento (local ahora, API cuando exista) ---------- */
-async function leer(){
-  if(CONFIG.API_URL){
-    try{
-      const r = await fetch(CONFIG.API_URL + '?accion=listar');
-      return await r.json();
-    }catch(e){ console.warn('API caída, uso local', e); }
-  }
+/* ---------- Capa de datos ----------
+   Todo pasa por aquí. En modo prueba usa localStorage; con API_URL habla con
+   Apps Script. Regla de oro: si el servidor falla, se AVISA. Nunca se guarda
+   local a escondidas: eso le diría al cliente "cita confirmada" por una cita
+   que no existe en tu hoja.                                                    */
+
+async function api(params, cuerpo){
+  const url = CONFIG.API_URL + (params ? '?' + new URLSearchParams(params).toString() : '');
+  const opciones = cuerpo
+    ? { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(cuerpo), redirect:'follow' }
+    : { method:'GET', redirect:'follow' };
+  const r = await fetch(url, opciones);
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.json();
+}
+
+function localCitas(){
   try{ return JSON.parse(localStorage.getItem(LLAVE)) || []; }catch(e){ return []; }
 }
-async function guardar(cita){
-  if(CONFIG.API_URL){
-    try{
-      await fetch(CONFIG.API_URL, {
-        method:'POST', mode:'no-cors',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify(Object.assign({accion:'crear'}, cita))
-      });
-      return;
-    }catch(e){ console.warn('API caída, guardo local', e); }
+
+// Cuántos cupos están ocupados por horario. Sin datos personales.
+async function traerCupos(fecha){
+  if(MODO_PRUEBA){
+    const conteo = {};
+    bloques().forEach(function(h){ conteo[h] = 0; });
+    localCitas().forEach(function(c){ if(c.fecha === fecha && conteo[c.hora] !== undefined) conteo[c.hora]++; });
+    return conteo;
   }
-  const todas = JSON.parse(localStorage.getItem(LLAVE) || '[]');
-  todas.push(cita);
-  localStorage.setItem(LLAVE, JSON.stringify(todas));
+  const r = await api({accion:'cupos', fecha:fecha});
+  if(!r.ok) throw new Error(r.error);
+  return r.ocupados;
 }
-async function eliminar(id){
-  if(CONFIG.API_URL){
-    try{
-      await fetch(CONFIG.API_URL, {
-        method:'POST', mode:'no-cors',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify({accion:'cancelar', id})
-      });
-      return;
-    }catch(e){ console.warn('API caída', e); }
+
+// El servidor decide el cupo y devuelve el código. Puede responder sin-cupo.
+async function crearCita(datos){
+  if(MODO_PRUEBA){
+    const citas  = localCitas();
+    const usados = citas.filter(function(c){ return c.fecha === datos.fecha && c.hora === datos.hora; }).length;
+    if(usados >= CONFIG.CUPOS_POR_HORA) return {ok:false, error:'sin-cupo'};
+    const id = generarCodigo(citas, datos.fecha);
+    citas.push(Object.assign({id:id}, datos));
+    localStorage.setItem(LLAVE, JSON.stringify(citas));
+    return {ok:true, id:id};
   }
-  const todas = (JSON.parse(localStorage.getItem(LLAVE) || '[]')).filter(c => c.id !== id);
-  localStorage.setItem(LLAVE, JSON.stringify(todas));
+  return await api(null, Object.assign({accion:'crear'}, datos));
+}
+
+async function listarCitas(tok){
+  if(MODO_PRUEBA){
+    return {ok:true, citas: localCitas().map(function(c){
+      return {Codigo:c.id, Fecha:c.fecha, Hora:c.hora, Nombre:c.nombre, Telefono:c.telefono,
+              Email:c.email || '', Personas:c.personas, Servicio:c.servicio, Nota:c.nota || ''};
+    })};
+  }
+  return await api({accion:'listar', token:tok});
+}
+
+async function cancelarCita(id, tok){
+  if(MODO_PRUEBA){
+    localStorage.setItem(LLAVE, JSON.stringify(localCitas().filter(function(c){ return c.id !== id; })));
+    return {ok:true};
+  }
+  return await api(null, {accion:'cancelar', id:id, token:tok});
 }
 
 /* ---------- Utilidades ---------- */
 function bloques(){
-  const [hi,mi] = CONFIG.HORA_INICIO.split(':').map(Number);
-  const [hf,mf] = CONFIG.HORA_FIN.split(':').map(Number);
-  const fin = hf*60 + mf, out = [];
-  for(let t = hi*60+mi; t + CONFIG.MINUTOS <= fin; t += CONFIG.MINUTOS){
-    out.push(String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0'));
+  const hi = CONFIG.HORA_INICIO.split(':').map(Number);
+  const hf = CONFIG.HORA_FIN.split(':').map(Number);
+  const fin = hf[0]*60 + hf[1], out = [];
+  for(let t = hi[0]*60 + hi[1]; t + CONFIG.MINUTOS <= fin; t += CONFIG.MINUTOS){
+    out.push(('0' + Math.floor(t/60)).slice(-2) + ':' + ('0' + (t%60)).slice(-2));
   }
   return out;
 }
 function fechaLarga(iso){
-  const [a,m,d] = iso.split('-').map(Number);
-  return new Date(a, m-1, d).toLocaleDateString('es-EC', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const p = iso.split('-').map(Number);
+  return new Date(p[0], p[1]-1, p[2]).toLocaleDateString('es-EC', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 }
 function limpiarTel(t){
-  let n = t.replace(/\D/g,'');
-  if(n.startsWith('593')) return n;
-  if(n.startsWith('0'))   return '593' + n.slice(1);
-  if(n.length === 9)      return '593' + n;
+  let n = String(t).replace(/\D/g,'');
+  if(n.indexOf('593') === 0) return n;
+  if(n.indexOf('0')   === 0) return '593' + n.slice(1);
+  if(n.length === 9)         return '593' + n;
   return n;
 }
 function error(msg){
@@ -454,16 +491,18 @@ function error(msg){
 }
 function limpiarAviso(){ document.getElementById('aviso').className = 'aviso'; }
 
-// Código legible: AGA-1707-01 = primera cita del 17 de julio
+// Solo se usa en modo prueba. Con backend, el código lo genera el servidor.
 function generarCodigo(citas, fecha){
-  const [ , m, d ] = fecha.split('-');
-  const base = `AGA-${d}${m}-`;
-  const usados = citas
-    .filter(c => c.id && c.id.startsWith(base))
-    .map(c => parseInt(c.id.slice(base.length), 10))
-    .filter(n => !isNaN(n));
-  const n = usados.reduce(function(a,b){ return b > a ? b : a; }, 0) + 1;
-  return base + String(n).padStart(2, '0');
+  const p = fecha.split('-');
+  const base = 'AGA-' + p[2] + p[1] + '-';
+  let max = 0;
+  citas.forEach(function(c){
+    if(String(c.id).indexOf(base) === 0){
+      const n = parseInt(String(c.id).slice(base.length), 10);
+      if(!isNaN(n) && n > max) max = n;
+    }
+  });
+  return base + ('0' + (max + 1)).slice(-2);
 }
 
 /* ---------- Mensajes de WhatsApp ---------- */
@@ -516,95 +555,124 @@ function cambiarPersonas(d){
 }
 
 async function pintarHorarios(){
-  const cont = document.getElementById('horarios');
+  const cont  = document.getElementById('horarios');
   const fecha = document.getElementById('fecha').value;
   slotSel = '';
   if(!fecha){ cont.innerHTML = '<p class="ayuda" style="grid-column:1/-1">Elige primero una fecha para ver los horarios.</p>'; return; }
 
-  const [a,m,d] = fecha.split('-').map(Number);
-  const dia = new Date(a, m-1, d).getDay();
-  if(!CONFIG.DIAS_HABILES.includes(dia)){
+  const p = fecha.split('-');
+  const dia = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay();
+  if(CONFIG.DIAS_HABILES.indexOf(dia) === -1){
     cont.innerHTML = '<p class="ayuda" style="grid-column:1/-1">Ese día no atendemos. Elige de lunes a viernes.</p>';
     return;
   }
 
-  const citas = await leer();
-  cont.innerHTML = bloques().map(h => {
-    const usados = citas.filter(c => c.fecha === fecha && c.hora === h).length;
-    const libres = CONFIG.CUPOS_POR_HORA - usados;
+  // El servidor tarda 1-2 s. Sin esto la página parece congelada.
+  cont.innerHTML = '<p class="ayuda" style="grid-column:1/-1">Consultando disponibilidad…</p>';
+
+  let ocupados;
+  try{
+    ocupados = await traerCupos(fecha);
+  }catch(e){
+    cont.innerHTML = '<p class="ayuda" style="grid-column:1/-1;color:var(--error)">No pudimos consultar la disponibilidad. Revisa tu conexión e intenta de nuevo.</p>';
+    return;
+  }
+
+  cont.innerHTML = bloques().map(function(hh){
+    const libres = CONFIG.CUPOS_POR_HORA - (ocupados[hh] || 0);
     const lleno  = libres <= 0;
-    return `<label class="slot ${lleno?'lleno':''}">
-      <input type="radio" name="slot" value="${h}" ${lleno?'disabled':''} onchange="elegirSlot(this)">
-      <span class="hora">${h}</span>
-      <span class="cupo">${lleno ? 'Sin cupo' : libres + (libres===1?' cupo':' cupos')}</span>
-    </label>`;
+    return '<label class="slot ' + (lleno ? 'lleno' : '') + '">'
+         + '<input type="radio" name="slot" value="' + hh + '" ' + (lleno ? 'disabled' : '') + ' onchange="elegirSlot(this)">'
+         + '<span class="hora">' + hh + '</span>'
+         + '<span class="cupo">' + (lleno ? 'Sin cupo' : libres + (libres === 1 ? ' cupo' : ' cupos')) + '</span>'
+         + '</label>';
   }).join('');
 }
 
 function elegirSlot(el){
-  document.querySelectorAll('.slot').forEach(s => s.classList.remove('sel'));
+  const todos = document.querySelectorAll('.slot');
+  for(let i = 0; i < todos.length; i++) todos[i].classList.remove('sel');
   el.closest('.slot').classList.add('sel');
   slotSel = el.value;
   limpiarAviso();
 }
 
+// Mensajes en español para lo que responde el servidor.
+const ERRORES = {
+  'sin-cupo'          : 'Ese horario se acaba de llenar. Elige otro, por favor.',
+  'ocupado'           : 'Hay mucha gente agendando en este momento. Intenta de nuevo en unos segundos.',
+  'fecha-pasada'      : 'Esa fecha ya pasó. Elige una fecha futura.',
+  'dia-no-habil'      : 'Ese día no atendemos. Elige de lunes a viernes.',
+  'fecha-lejana'      : 'Solo agendamos hasta 30 días adelante.',
+  'hora-invalida'     : 'Ese horario no es válido. Vuelve a elegirlo.',
+  'nombre-invalido'   : 'Escribe tu nombre completo.',
+  'telefono-invalido' : 'Revisa el teléfono.',
+  'personas-invalido' : 'La cantidad de personas debe estar entre 1 y 5.',
+  'no-autorizado'     : 'Clave incorrecta.'
+};
+
 async function agendar(){
   limpiarAviso();
   const nombre   = document.getElementById('nombre').value.trim();
   const telefono = document.getElementById('telefono').value.trim();
+  const email    = document.getElementById('email').value.trim();
   const servicio = document.getElementById('servicio').value;
   const fecha    = document.getElementById('fecha').value;
   const nota     = document.getElementById('nota').value.trim();
 
-  if(nombre.length < 5)                  return error('Escribe tu nombre completo.');
-  if(limpiarTel(telefono).length < 12)   return error('Revisa el teléfono. Debe tener 10 dígitos, ej. 0991234567.');
-  if(!servicio)                          return error('Selecciona el servicio que te interesa.');
-  if(!fecha)                             return error('Selecciona la fecha de tu cita.');
-  if(!slotSel)                           return error('Selecciona un horario disponible.');
+  if(nombre.length < 5)                 return error('Escribe tu nombre completo.');
+  if(limpiarTel(telefono).length < 12)  return error('Revisa el teléfono. Debe tener 10 dígitos, ej. 0991234567.');
+  if(email && !/\S+@\S+\.\S+/.test(email)) return error('Revisa el correo o déjalo vacío.');
+  if(!servicio)                         return error('Selecciona el servicio que te interesa.');
+  if(!fecha)                            return error('Selecciona la fecha de tu cita.');
+  if(!slotSel)                          return error('Selecciona un horario disponible.');
 
   const btn = document.getElementById('btnAgendar');
   btn.disabled = true; btn.textContent = 'Agendando…';
 
-  // Revalidar cupo justo antes de guardar
-  const citas  = await leer();
-  const usados = citas.filter(c => c.fecha === fecha && c.hora === slotSel).length;
-  if(usados >= CONFIG.CUPOS_POR_HORA){
+  let r;
+  try{
+    r = await crearCita({
+      nombre:nombre, telefono:telefono, email:email, personas:personas,
+      servicio:servicio, fecha:fecha, hora:slotSel, nota:nota
+    });
+  }catch(e){
     btn.disabled = false; btn.textContent = 'Confirmar cita';
-    await pintarHorarios();
-    return error('Ese horario se acaba de llenar. Elige otro, por favor.');
+    return error('No pudimos guardar la cita. Revisa tu conexión e intenta otra vez. Si sigue fallando, escríbenos por WhatsApp.');
+  }
+
+  btn.disabled = false; btn.textContent = 'Confirmar cita';
+
+  if(!r.ok){
+    if(r.error === 'sin-cupo') await pintarHorarios();
+    return error(ERRORES[r.error] || 'No pudimos guardar la cita. Intenta de nuevo.');
   }
 
   const cita = {
-    id: generarCodigo(citas, fecha),
-    nombre, telefono, telefonoWA: limpiarTel(telefono),
-    personas, servicio, fecha, hora: slotSel, nota,
-    creada: new Date().toISOString()
+    id:r.id, nombre:nombre, telefono:telefono, telefonoWA:limpiarTel(telefono),
+    email:email, personas:personas, servicio:servicio, fecha:fecha, hora:slotSel, nota:nota
   };
-  await guardar(cita);
-  ultima = cita;
 
-  document.getElementById('resumen').innerHTML = `
-    <div><span>Código</span><span>${cita.id}</span></div>
-    <div><span>Nombre</span><span>${cita.nombre}</span></div>
-    <div><span>Fecha</span><span>${fechaLarga(cita.fecha)}</span></div>
-    <div><span>Hora</span><span>${cita.hora}</span></div>
-    <div><span>Personas</span><span>${cita.personas}</span></div>
-    <div><span>Servicio</span><span>${cita.servicio}</span></div>
-    <div><span>Lugar</span><span>Cowork Espacio Neura · Ed. 100A, piso 1, of. 106</span></div>`;
+  document.getElementById('resumen').innerHTML =
+      '<div><span>Código</span><span>' + cita.id + '</span></div>'
+    + '<div><span>Nombre</span><span>' + cita.nombre + '</span></div>'
+    + '<div><span>Fecha</span><span>' + fechaLarga(cita.fecha) + '</span></div>'
+    + '<div><span>Hora</span><span>' + cita.hora + '</span></div>'
+    + '<div><span>Personas</span><span>' + cita.personas + '</span></div>'
+    + '<div><span>Servicio</span><span>' + cita.servicio + '</span></div>'
+    + '<div><span>Lugar</span><span>Cowork Espacio Neura · Ed. 100A, piso 1, of. 106</span></div>';
 
   document.getElementById('cajaForm').style.display = 'none';
   document.getElementById('confirm').classList.add('on');
   document.getElementById('confirm').scrollIntoView({behavior:'smooth', block:'center'});
-  btn.disabled = false; btn.textContent = 'Confirmar cita';
 
-  // WhatsApp hacia Asesorantho
   const url = enlaceWA(CONFIG.WA_ASESORANTHO, mensajeCita(cita));
-  document.getElementById('waEmpresa').onclick = () => window.open(url, '_blank');
+  document.getElementById('waEmpresa').onclick = function(){ window.open(url, '_blank'); };
   window.open(url, '_blank');
 }
 
 function reiniciar(){
-  ['nombre','telefono','fecha','nota'].forEach(i => document.getElementById(i).value = '');
+  ['nombre','telefono','email','fecha','nota'].forEach(i => document.getElementById(i).value = '');
   document.getElementById('servicio').value = '';
   personas = 1; cambiarPersonas(0); slotSel = '';
   document.getElementById('horarios').innerHTML = '<p class="ayuda" style="grid-column:1/-1">Elige primero una fecha para ver los horarios.</p>';
@@ -622,61 +690,110 @@ function cerrarAdmin(){
   document.getElementById('panel').style.display = 'none';
   document.getElementById('clave').value = '';
   document.getElementById('avisoLogin').className = 'aviso';
+  token = '';
 }
-function entrar(){
-  const a = document.getElementById('avisoLogin');
-  if(document.getElementById('clave').value !== CONFIG.CLAVE_ADMIN){
-    a.textContent = 'Clave incorrecta.'; a.className = 'aviso error'; return;
-  }
+
+/* La clave NO se compara aquí. Se manda al servidor y él decide: así el secreto
+   no vive en el código de la página, donde cualquiera lo leería. */
+async function entrar(){
+  const a   = document.getElementById('avisoLogin');
+  const tok = document.getElementById('clave').value;
   a.className = 'aviso';
+
+  let r;
+  try{
+    r = await listarCitas(tok);
+  }catch(e){
+    a.textContent = 'No pudimos conectar con el servidor.'; a.className = 'aviso error'; return;
+  }
+  if(!r.ok){
+    a.textContent = ERRORES[r.error] || 'No pudimos entrar.'; a.className = 'aviso error'; return;
+  }
+
+  token = tok;
   document.getElementById('login').style.display = 'none';
   document.getElementById('panel').style.display = 'block';
-  pintarTabla();
+  mostrar(r.citas);
 }
+
+let cache = [];
+
 async function pintarTabla(){
+  const w = document.getElementById('tablaWrap');
+  w.innerHTML = '<div class="vacio">Cargando…</div>';
+  try{
+    const r = await listarCitas(token);
+    if(!r.ok){ w.innerHTML = '<div class="vacio">' + (ERRORES[r.error] || 'Error al cargar.') + '</div>'; return; }
+    mostrar(r.citas);
+  }catch(e){
+    w.innerHTML = '<div class="vacio">No pudimos conectar con el servidor.</div>';
+  }
+}
+
+function mostrar(filas){
+  // El servidor manda las columnas de la hoja: Codigo, Fecha... Aquí se traducen.
+  cache = filas.map(function(f){
+    return {
+      id:f.Codigo, fecha:f.Fecha, hora:f.Hora, nombre:f.Nombre,
+      telefono:f.Telefono, telefonoWA:limpiarTel(f.Telefono), email:f.Email || '',
+      personas:f.Personas, servicio:f.Servicio, nota:f.Nota || ''
+    };
+  });
+
   const filtro = document.getElementById('filtro').value;
-  let citas = await leer();
-  if(filtro) citas = citas.filter(c => c.fecha === filtro);
-  citas.sort((x,y) => (x.fecha + x.hora).localeCompare(y.fecha + y.hora));
+  let citas = filtro ? cache.filter(function(c){ return c.fecha === filtro; }) : cache.slice();
+  citas.sort(function(x, y){ return (x.fecha + x.hora).localeCompare(y.fecha + y.hora); });
 
   const w = document.getElementById('tablaWrap');
-  if(!citas.length){
-    w.innerHTML = '<div class="vacio">Todavía no hay citas para mostrar.</div>';
-    return;
-  }
-  w.innerHTML = `<table>
-    <thead><tr><th>Código</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Pers.</th><th>Servicio</th><th>Nota</th><th></th></tr></thead>
-    <tbody>${citas.map(c => `<tr>
-      <td>${c.id}</td>
-      <td>${c.fecha}</td>
-      <td><b>${c.hora}</b></td>
-      <td>${c.nombre}</td>
-      <td><a href="https://wa.me/${c.telefonoWA}" target="_blank" rel="noopener">${c.telefono}</a></td>
-      <td>${c.personas}</td>
-      <td>${c.servicio}</td>
-      <td>${c.nota || '—'}</td>
-      <td style="white-space:nowrap">
-        <button class="btn-mini btn-confirmar" onclick="confirmarACliente('${c.id}')">Confirmar</button>
-        <button class="btn-mini" onclick="cancelar('${c.id}')">Cancelar</button>
-      </td>
-    </tr>`).join('')}</tbody></table>`;
+  if(!citas.length){ w.innerHTML = '<div class="vacio">No hay citas para mostrar.</div>'; return; }
+
+  w.innerHTML = '<table><thead><tr><th>Código</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Pers.</th><th>Servicio</th><th>Nota</th><th></th></tr></thead><tbody>'
+    + citas.map(function(c){
+        return '<tr>'
+          + '<td>' + c.id + '</td>'
+          + '<td>' + c.fecha + '</td>'
+          + '<td><b>' + c.hora + '</b></td>'
+          + '<td>' + c.nombre + '</td>'
+          + '<td><a href="https://wa.me/' + c.telefonoWA + '" target="_blank" rel="noopener">' + c.telefono + '</a></td>'
+          + '<td>' + c.personas + '</td>'
+          + '<td>' + c.servicio + '</td>'
+          + '<td>' + (c.nota || '—') + '</td>'
+          + '<td style="white-space:nowrap">'
+            + '<button class="btn-mini btn-confirmar" onclick="confirmarACliente(\'' + c.id + '\')">Confirmar</button> '
+            + '<button class="btn-mini" onclick="cancelar(\'' + c.id + '\')">Cancelar</button>'
+          + '</td></tr>';
+      }).join('')
+    + '</tbody></table>';
 }
-async function confirmarACliente(id){
-  const c = (await leer()).find(x => x.id === id);
-  if(!c) return;
-  window.open(enlaceWA(c.telefonoWA, mensajeCliente(c)), '_blank');
+
+function filtrar(){ mostrar(cache.map(function(c){
+  return {Codigo:c.id, Fecha:c.fecha, Hora:c.hora, Nombre:c.nombre, Telefono:c.telefono,
+          Email:c.email, Personas:c.personas, Servicio:c.servicio, Nota:c.nota};
+})); }
+
+function confirmarACliente(id){
+  const c = cache.filter(function(x){ return x.id === id; })[0];
+  if(c) window.open(enlaceWA(c.telefonoWA, mensajeCliente(c)), '_blank');
 }
+
 async function cancelar(id){
   if(!confirm('¿Cancelar la cita ' + id + '? El cupo vuelve a quedar libre.')) return;
-  await eliminar(id);
-  pintarTabla();
+  try{
+    const r = await cancelarCita(id, token);
+    if(!r.ok) return alert(ERRORES[r.error] || 'No pudimos cancelar.');
+    pintarTabla();
+  }catch(e){
+    alert('No pudimos conectar con el servidor.');
+  }
 }
-async function exportar(){
-  const citas = await leer();
-  if(!citas.length) return alert('No hay citas para exportar.');
-  const filas = [['Codigo','Fecha','Hora','Cliente','Telefono','Personas','Servicio','Nota','Registrada']];
-  citas.forEach(c => filas.push([c.id,c.fecha,c.hora,c.nombre,c.telefono,c.personas,c.servicio,c.nota||'',c.creada]));
-  const csv = '\uFEFF' + filas.map(f => f.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+
+function exportar(){
+  if(!cache.length) return alert('No hay citas para exportar.');
+  const filas = [['Codigo','Fecha','Hora','Cliente','Telefono','Email','Personas','Servicio','Nota']];
+  cache.forEach(function(c){ filas.push([c.id,c.fecha,c.hora,c.nombre,c.telefono,c.email,c.personas,c.servicio,c.nota]); });
+  const csv = '\uFEFF' + filas.map(function(f){
+    return f.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(',');
+  }).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
   a.download = 'citas-asesorantho.csv';
@@ -710,6 +827,11 @@ window.onerror = function(msg, src, linea){
   f.addEventListener('input',  pintarHorarios);
 
   cambiarPersonas(0);
+  if(MODO_PRUEBA){
+    var ap = document.getElementById('avisoPrueba');
+    ap.textContent = 'Modo prueba: no hay servidor conectado. Las citas se guardan solo en este navegador y los cupos no se bloquean para otras personas. Pega la URL del Apps Script en API_URL antes de publicar.';
+    ap.style.display = 'block';
+  }
   document.getElementById('modalAdmin').addEventListener('click', function(e){
     if(e.target.id === 'modalAdmin') cerrarAdmin();
   });
