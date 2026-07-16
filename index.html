@@ -382,7 +382,7 @@ const CONFIG = {
   // Pega aquí la URL del Apps Script (termina en /exec).
   // Si la dejas vacía, la página corre en MODO PRUEBA: guarda en este navegador
   // y los cupos NO se comparten con nadie. Solo sirve para ver el diseño.
-  API_URL        : 'https://script.google.com/macros/s/AKfycbxq3-4x37q5tmyoUvbB-oYXMN4NDq_rqDSALxK6w6pvJu30E5fSZCyjgaEalvS4cEqV/exec',
+  API_URL        : 'https://script.google.com/macros/s/AKfycbzz96hMqvR5yzv_KJwXMrUv8f9rnDlpQni2rlaO1hRH6t2MsBnmeqThQENe0n30aBqn/exec',
 
   WA_ASESORANTHO : '593963701241',   // WhatsApp que recibe el aviso (sin + ni espacios)
   CUPOS_POR_HORA : 2,                // debe coincidir con CFG.CUPOS_POR_HORA del Apps Script
@@ -405,10 +405,13 @@ let personas = 1, slotSel = '', token = '';
    que no existe en tu hoja.                                                    */
 
 async function api(params, cuerpo){
+  // _t rompe el caché del navegador: sin esto Chrome puede servir una respuesta
+  // vieja y mostrar cupos libres que en realidad ya se ocuparon.
+  if(params) params._t = Date.now();
   const url = CONFIG.API_URL + (params ? '?' + new URLSearchParams(params).toString() : '');
   const opciones = cuerpo
     ? { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(cuerpo), redirect:'follow' }
-    : { method:'GET', redirect:'follow' };
+    : { method:'GET', cache:'no-store', redirect:'follow' };
   const r = await fetch(url, opciones);
   if(!r.ok) throw new Error('HTTP ' + r.status);
   return await r.json();
