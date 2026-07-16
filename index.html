@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda tu cita presencial | Asesorantho Global Advisors</title>
+<meta name="description" content="Agenda tu asesoría presencial con Asesorantho Global Advisors en Cowork Espacio Neura, La Vista de San Eduardo, Ceibos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;900&display=swap" rel="stylesheet">
+<style>
+/* ─────────── Nexa Black (sube el archivo a /fonts/ y se activa solo) ─────────── */
+@font-face{
+  font-family:'Nexa';
+  src:url('fonts/NexaBlack.woff2') format('woff2'),
+      url('fonts/NexaBlack.woff') format('woff');
+  font-weight:900; font-style:normal; font-display:swap;
+}
+
+:root{
+  --gris:#575A5B;
+  --gris-900:#3A3D3E;
+  --gris-200:#E4E5E5;
+  --gris-100:#F2F3F3;
+  --naranja:#E9781C;
+  --naranja-oscuro:#C55F0D;
+  --blanco:#FFFFFF;
+  --ok:#1E8E5A;
+  --error:#C0392B;
+  --display:'Nexa','Poppins',sans-serif;
+  --body:'Poppins',system-ui,sans-serif;
+  --radio:14px;
+  --sombra:0 6px 24px rgba(87,90,91,.10);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  color:var(--gris);
+  background:var(--blanco);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:var(--display);font-weight:900;line-height:1.1;letter-spacing:-.01em}
+a{color:var(--naranja);text-decoration:none}
+/* Ojo: .wrap y .bloque conviven en el mismo elemento. Usar SOLO propiedades
+   longhand y que no se pisen: .wrap toca los lados, .bloque el alto. */
+.wrap{max-width:1060px;margin-left:auto;margin-right:auto;padding-left:20px;padding-right:20px}
+
+/* ─────────── Header ─────────── */
+header{
+  background:var(--gris);
+  color:var(--blanco);
+  padding:14px 0;
+  position:sticky;top:0;z-index:50;
+}
+.header-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:38px;width:auto;display:block}
+.logo-txt{font-family:var(--display);font-weight:900;font-size:1.05rem;color:var(--blanco);letter-spacing:.02em}
+.logo-txt span{color:var(--naranja)}
+.header-in .btn-admin{
+  background:transparent;border:1px solid rgba(255,255,255,.35);color:var(--blanco);
+  font-family:var(--body);font-size:.78rem;font-weight:500;
+  padding:7px 14px;border-radius:999px;cursor:pointer;transition:.2s;
+}
+.header-in .btn-admin:hover{border-color:var(--naranja);background:var(--naranja)}
+
+/* ─────────── Hero ─────────── */
+.hero{background:var(--gris);color:var(--blanco);padding:48px 0 64px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);margin-bottom:14px}
+.hero h1 em{font-style:normal;color:var(--naranja)}
+.hero p{max-width:56ch;color:rgba(255,255,255,.82);font-size:1.02rem}
+.hero-datos{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  padding:8px 14px;border-radius:999px;font-size:.85rem;color:var(--blanco);
+}
+.chip b{color:var(--naranja);font-weight:600}
+
+/* ─────────── Ubicación ─────────── */
+.ubicacion{
+  margin-top:-32px;background:var(--blanco);border-radius:var(--radio);
+  box-shadow:var(--sombra);border:1px solid var(--gris-200);
+  padding:24px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;
+}
+.ubicacion h3{font-size:1.05rem;margin-bottom:6px}
+.ubicacion p{font-size:.92rem;color:var(--gris)}
+.btn-mapa{
+  background:var(--gris);color:var(--blanco);padding:12px 20px;border-radius:999px;
+  font-size:.85rem;font-weight:600;white-space:nowrap;transition:.2s;
+}
+.btn-mapa:hover{background:var(--naranja);color:var(--blanco)}
+
+/* ─────────── Secciones ─────────── */
+section.bloque{padding-top:56px;padding-bottom:56px}
+.eyebrow{
+  font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--naranja);margin-bottom:8px;
+}
+h2.titulo{font-size:clamp(1.5rem,3.6vw,2.1rem);margin-bottom:8px;color:var(--gris-900)}
+.sub{color:var(--gris);opacity:.8;margin-bottom:28px;max-width:60ch}
+
+/* ─────────── Formulario ─────────── */
+.form-card{
+  background:var(--gris-100);border:1px solid var(--gris-200);
+  border-radius:var(--radio);padding:28px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.campo{margin-bottom:18px}
+label{display:block;font-size:.8rem;font-weight:600;margin-bottom:7px;color:var(--gris-900)}
+label .req{color:var(--naranja)}
+input[type=text],input[type=tel],input[type=date],input[type=email],select,textarea{
+  width:100%;padding:12px 14px;border:1.5px solid var(--gris-200);border-radius:10px;
+  font-family:var(--body);font-size:.92rem;color:var(--gris-900);background:var(--blanco);
+  transition:border-color .18s,box-shadow .18s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--naranja);box-shadow:0 0 0 3px rgba(233,120,28,.16);
+}
+.ayuda{font-size:.74rem;color:var(--gris);opacity:.7;margin-top:6px}
+
+/* Personas */
+.contador{display:flex;align-items:center;gap:0;width:fit-content;border:1.5px solid var(--gris-200);border-radius:10px;background:var(--blanco);overflow:hidden}
+.contador button{
+  width:44px;height:46px;border:none;background:var(--blanco);color:var(--gris);
+  font-size:1.3rem;cursor:pointer;transition:.15s;
+}
+.contador button:hover:not(:disabled){background:var(--naranja);color:var(--blanco)}
+.contador button:disabled{opacity:.3;cursor:not-allowed}
+.contador output{width:56px;text-align:center;font-weight:600;font-size:1rem;color:var(--gris-900)}
+
+/* Horarios */
+.horarios{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.slot{
+  position:relative;border:1.5px solid var(--gris-200);background:var(--blanco);
+  border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;transition:.16s;
+}
+.slot:hover:not(.lleno){border-color:var(--naranja);transform:translateY(-2px)}
+.slot input{position:absolute;opacity:0;pointer-events:none}
+.slot .hora{font-family:var(--display);font-weight:900;font-size:1rem;color:var(--gris-900);display:block}
+.slot .cupo{font-size:.68rem;margin-top:3px;display:block;color:var(--ok);font-weight:500}
+.slot.sel{border-color:var(--naranja);background:var(--naranja);box-shadow:0 4px 14px rgba(233,120,28,.3)}
+.slot.sel .hora,.slot.sel .cupo{color:var(--blanco)}
+.slot.lleno{opacity:.45;cursor:not-allowed;background:var(--gris-100)}
+.slot.lleno .cupo{color:var(--error)}
+.slot.lleno .hora{text-decoration:line-through}
+
+/* Botón principal */
+.btn-primario{
+  width:100%;padding:16px;border:none;border-radius:999px;
+  background:var(--naranja);color:var(--blanco);
+  font-family:var(--display);font-weight:900;font-size:1rem;letter-spacing:.02em;
+  cursor:pointer;transition:.2s;
+}
+.btn-primario:hover:not(:disabled){background:var(--naranja-oscuro)}
+.btn-primario:disabled{opacity:.5;cursor:not-allowed}
+
+.aviso{padding:12px 14px;border-radius:10px;font-size:.85rem;margin-bottom:16px;display:none}
+.aviso.error{background:#FDEDEC;color:var(--error);border:1px solid #F5B7B1;display:block}
+
+/* ─────────── Confirmación ─────────── */
+.confirm{display:none;text-align:center;padding:36px 24px;background:var(--gris-100);border:1px solid var(--gris-200);border-radius:var(--radio)}
+.confirm.on{display:block}
+.confirm .tick{
+  width:60px;height:60px;border-radius:50%;background:var(--naranja);color:var(--blanco);
+  display:grid;place-items:center;margin:0 auto 16px;font-size:1.8rem;
+}
+.confirm h3{font-size:1.5rem;margin-bottom:8px;color:var(--gris-900)}
+.resumen{
+  text-align:left;max-width:400px;margin:22px auto;background:var(--blanco);
+  border:1px solid var(--gris-200);border-radius:10px;padding:18px;
+}
+.resumen div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:.88rem;border-bottom:1px solid var(--gris-100)}
+.resumen div:last-child{border:none}
+.resumen span:first-child{opacity:.7}
+.resumen span:last-child{font-weight:600;color:var(--gris-900);text-align:right}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.btn-wa{background:#25D366;color:#fff;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.88rem;border:none;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--gris);border:1.5px solid var(--gris-200);padding:13px 22px;border-radius:999px;font-weight:600;font-size:.88rem;cursor:pointer}
+
+/* ─────────── Admin ─────────── */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(58,61,62,.75);
+  z-index:100;padding:20px;overflow-y:auto;
+}
+.modal.on{display:block}
+.modal-box{
+  background:var(--blanco);border-radius:var(--radio);max-width:940px;margin:40px auto;
+  padding:28px;position:relative;
+}
+.cerrar{position:absolute;top:16px;right:18px;background:none;border:none;font-size:1.6rem;cursor:pointer;color:var(--gris);line-height:1}
+.admin-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0}
+.admin-barra .campo{margin:0}
+.tabla-wrap{overflow-x:auto;border:1px solid var(--gris-200);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:720px}
+th{background:var(--gris);color:var(--blanco);text-align:left;padding:11px 12px;font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em}
+td{padding:11px 12px;border-bottom:1px solid var(--gris-200)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--gris-100)}
+.btn-mini{background:none;border:1px solid var(--gris-200);border-radius:6px;padding:5px 10px;font-size:.72rem;cursor:pointer;color:var(--gris)}
+.btn-mini:hover{border-color:var(--error);color:var(--error)}
+.btn-mini.btn-confirmar:hover{border-color:#25D366;color:#1a9c4b}
+.vacio{padding:36px;text-align:center;color:var(--gris);opacity:.65;font-size:.9rem}
+
+footer{background:var(--gris);color:rgba(255,255,255,.7);padding:28px 0;font-size:.82rem;text-align:center;margin-top:40px}
+footer a{color:var(--naranja)}
+
+@media(max-width:720px){
+  .grid2{grid-template-columns:1fr}
+  .ubicacion{grid-template-columns:1fr;text-align:left}
+  .btn-mapa{width:100%;text-align:center}
+  .modal-box{padding:20px 16px;margin:12px auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <a class="logo" href="https://asesoranthoglobal.com">
+      <!-- Reemplaza el src por tu logo: <img src="logo.png" alt="Asesorantho"> -->
+      <div class="logo-txt">ASESOR<span>ANTHO</span></div>
+    </a>
+    <button class="btn-admin" onclick="abrirAdmin()">Panel interno</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Atención presencial · Guayaquil</div>
+    <h1>Agenda tu cita en <em>nuestro coworking</em></h1>
+    <p>Conversemos en persona sobre tu contabilidad, tu firma electrónica, tu trámite de visa o tu pasantía internacional. Elige el horario que mejor te quede y confirmamos por WhatsApp.</p>
+    <div class="hero-datos">
+      <div class="chip">🕘 <b>09:00 a 13:30</b></div>
+      <div class="chip">⏱️ Bloques de <b>30 minutos</b></div>
+      <div class="chip">👥 Hasta <b>5 personas</b> por cita</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="ubicacion">
+    <div>
+      <h3>Cowork Espacio Neura</h3>
+      <p>La Vista de San Eduardo (Ceibos) · Edificio 100A, piso 1, oficina 106 · Guayaquil</p>
+    </div>
+    <a class="btn-mapa" href="https://maps.app.goo.gl/vRaHERf4fRSgM3F39" target="_blank" rel="noopener">Ver en Google Maps →</a>
+  </div>
+</div>
+
+<section class="bloque wrap" id="agendar">
+  <div class="eyebrow">Reserva</div>
+  <h2 class="titulo">Completa tus datos</h2>
+  <p class="sub">Toma menos de un minuto. Al confirmar, se abre WhatsApp con tu reserva lista para enviar.</p>
+
+  <div class="form-card" id="cajaForm">
+    <div class="aviso" id="aviso"></div>
+
+    <div class="grid2">
+      <div class="campo">
+        <label for="nombre">Nombres y apellidos <span class="req">*</span></label>
+        <input type="text" id="nombre" placeholder="Ej. María Fernanda Ruiz" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="telefono">Teléfono / WhatsApp <span class="req">*</span></label>
+        <input type="tel" id="telefono" placeholder="0991234567" autocomplete="tel">
+        <div class="ayuda">Aquí te enviamos la confirmación.</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="campo">
+        <label for="servicio">Servicio que te interesa <span class="req">*</span></label>
+        <select id="servicio">
+          <option value="">Selecciona un servicio</option>
+          <option>Asesoría contable y tributaria (SRI)</option>
+          <option>Recursos Humanos (IESS, SUT, nómina)</option>
+          <option>Firma electrónica</option>
+          <option>Subdistribución de firma electrónica</option>
+          <option>Pasantías internacionales (Emiratos / Asia)</option>
+          <option>Asesoría de visas (B1/B2, F1)</option>
+          <option>Programas de inglés en Estados Unidos</option>
+          <option>Otro tema</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>¿Cuántas personas asisten? <span class="req">*</span></label>
+        <div class="contador">
+          <button type="button" onclick="cambiarPersonas(-1)" id="menos" aria-label="Quitar persona">−</button>
+          <output id="personas">1</output>
+          <button type="button" onclick="cambiarPersonas(1)" id="mas" aria-label="Agregar persona">+</button>
+        </div>
+        <div class="ayuda">Máximo 5 personas por cita.</div>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha de la cita <span class="req">*</span></label>
+      <input type="date" id="fecha">
+      <div class="ayuda">Atendemos de lunes a viernes.</div>
+    </div>
+
+    <div class="campo">
+      <label>Horario disponible <span class="req">*</span></label>
+      <div class="horarios" id="horarios">
+        <p class="ayuda" style="grid-column:1/-1">Elige primero una fecha para ver los horarios.</p>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="nota">¿Algo que debamos saber antes? <span style="font-weight:400;opacity:.6">(opcional)</span></label>
+      <textarea id="nota" rows="2" placeholder="Ej. Vengo por la firma electrónica de mi empresa"></textarea>
+    </div>
+
+    <button class="btn-primario" id="btnAgendar" onclick="agendar()">Confirmar cita</button>
+  </div>
+
+  <div class="confirm" id="confirm">
+    <div class="tick">✓</div>
+    <h3>Cita agendada</h3>
+    <p class="sub" style="margin:0 auto 8px">Envíanos la confirmación por WhatsApp para dejarla registrada de nuestro lado.</p>
+    <div class="resumen" id="resumen"></div>
+    <div class="acciones">
+      <button class="btn-wa" id="waEmpresa">Enviar confirmación por WhatsApp</button>
+      <button class="btn-ghost" onclick="reiniciar()">Agendar otra cita</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modalAdmin">
+  <div class="modal-box">
+    <button class="cerrar" onclick="cerrarAdmin()" aria-label="Cerrar">×</button>
+
+    <div id="login">
+      <div class="eyebrow">Acceso interno</div>
+      <h2 class="titulo" style="font-size:1.4rem">Panel de citas</h2>
+      <div class="campo" style="max-width:320px;margin-top:18px">
+        <label for="clave">Clave</label>
+        <input type="password" id="clave" onkeydown="if(event.key==='Enter')entrar()">
+      </div>
+      <div class="aviso" id="avisoLogin"></div>
+      <button class="btn-primario" style="max-width:320px" onclick="entrar()">Entrar</button>
+    </div>
+
+    <div id="panel" style="display:none">
+      <div class="eyebrow">Asesorantho Global</div>
+      <h2 class="titulo" style="font-size:1.4rem">Citas registradas</h2>
+      <div class="admin-barra">
+        <div class="campo">
+          <label for="filtro">Filtrar por fecha</label>
+          <input type="date" id="filtro" onchange="pintarTabla()">
+        </div>
+        <button class="btn-ghost" onclick="document.getElementById('filtro').value='';pintarTabla()">Ver todas</button>
+        <button class="btn-ghost" onclick="exportar()">Descargar CSV</button>
+      </div>
+      <div class="tabla-wrap" id="tablaWrap"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    Asesorantho Global Advisors S.A.S. · <a href="https://asesoranthoglobal.com">asesoranthoglobal.com</a> · Guayaquil, Ecuador
+  </div>
+</footer>
+
+<script>
+/* ══════════════ CONFIGURACIÓN — edita solo esto ══════════════ */
+const CONFIG = {
+  WA_ASESORANTHO : '593963701241',   // WhatsApp que recibe las notificaciones (sin + ni espacios)
+  CLAVE_ADMIN    : 'antho2026',      // cámbiala antes de publicar
+  CUPOS_POR_HORA : 2,                // citas máximas por horario
+  HORA_INICIO    : '09:00',
+  HORA_FIN       : '13:30',
+  MINUTOS        : 30,               // duración/espaciado de cada bloque
+  DIAS_MAX       : 30,               // hasta cuántos días adelante se puede agendar
+  DIAS_HABILES   : [1,2,3,4,5],      // 0=domingo ... 6=sábado
+  API_URL        : ''                // ← pega aquí la URL de Google Apps Script cuando la tengas
+};
+/* ═════════════════════════════════════════════════════════════ */
+
+const LLAVE = 'antho_citas_v1';
+let personas = 1, slotSel = '', ultima = null;
+
+/* ---------- Almacenamiento (local ahora, API cuando exista) ---------- */
+async function leer(){
+  if(CONFIG.API_URL){
+    try{
+      const r = await fetch(CONFIG.API_URL + '?accion=listar');
+      return await r.json();
+    }catch(e){ console.warn('API caída, uso local', e); }
+  }
+  try{ return JSON.parse(localStorage.getItem(LLAVE)) || []; }catch(e){ return []; }
+}
+async function guardar(cita){
+  if(CONFIG.API_URL){
+    try{
+      await fetch(CONFIG.API_URL, {
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify(Object.assign({accion:'crear'}, cita))
+      });
+      return;
+    }catch(e){ console.warn('API caída, guardo local', e); }
+  }
+  const todas = JSON.parse(localStorage.getItem(LLAVE) || '[]');
+  todas.push(cita);
+  localStorage.setItem(LLAVE, JSON.stringify(todas));
+}
+async function eliminar(id){
+  if(CONFIG.API_URL){
+    try{
+      await fetch(CONFIG.API_URL, {
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({accion:'cancelar', id})
+      });
+      return;
+    }catch(e){ console.warn('API caída', e); }
+  }
+  const todas = (JSON.parse(localStorage.getItem(LLAVE) || '[]')).filter(c => c.id !== id);
+  localStorage.setItem(LLAVE, JSON.stringify(todas));
+}
+
+/* ---------- Utilidades ---------- */
+function bloques(){
+  const [hi,mi] = CONFIG.HORA_INICIO.split(':').map(Number);
+  const [hf,mf] = CONFIG.HORA_FIN.split(':').map(Number);
+  const fin = hf*60 + mf, out = [];
+  for(let t = hi*60+mi; t + CONFIG.MINUTOS <= fin; t += CONFIG.MINUTOS){
+    out.push(String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0'));
+  }
+  return out;
+}
+function fechaLarga(iso){
+  const [a,m,d] = iso.split('-').map(Number);
+  return new Date(a, m-1, d).toLocaleDateString('es-EC', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+function limpiarTel(t){
+  let n = t.replace(/\D/g,'');
+  if(n.startsWith('593')) return n;
+  if(n.startsWith('0'))   return '593' + n.slice(1);
+  if(n.length === 9)      return '593' + n;
+  return n;
+}
+function error(msg){
+  const a = document.getElementById('aviso');
+  a.textContent = msg; a.className = 'aviso error';
+  a.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function limpiarAviso(){ document.getElementById('aviso').className = 'aviso'; }
+
+// Código legible: AGA-1707-01 = primera cita del 17 de julio
+function generarCodigo(citas, fecha){
+  const [ , m, d ] = fecha.split('-');
+  const base = `AGA-${d}${m}-`;
+  const usados = citas
+    .filter(c => c.id && c.id.startsWith(base))
+    .map(c => parseInt(c.id.slice(base.length), 10))
+    .filter(n => !isNaN(n));
+  const n = usados.reduce(function(a,b){ return b > a ? b : a; }, 0) + 1;
+  return base + String(n).padStart(2, '0');
+}
+
+/* ---------- Mensajes de WhatsApp ---------- */
+function enlaceWA(numero, texto){
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
+// Aviso interno: llega al WhatsApp de Asesorantho
+function mensajeCita(c){
+  return [
+    `*NUEVA CITA — ${c.id}*`,
+    `-------------------------`,
+    `*${fechaLarga(c.fecha)}*`,
+    `*${c.hora}* · ${c.personas} ${c.personas === 1 ? 'persona' : 'personas'}`,
+    ``,
+    `*Cliente:* ${c.nombre}`,
+    `*Teléfono:* ${c.telefono}`,
+    `*Servicio:* ${c.servicio}`,
+    c.nota ? `*Nota:* ${c.nota}` : null,
+    ``,
+    `*Lugar:* Cowork Espacio Neura`,
+    `Ed. 100A, piso 1, of. 106 — La Vista de San Eduardo`
+  ].filter(l => l !== null).join('\n');
+}
+// Confirmación: se la envías tú al cliente desde el panel
+function mensajeCliente(c){
+  const nombre = c.nombre.split(' ')[0];
+  return [
+    `Hola ${nombre}, tu cita con *Asesorantho Global* quedó confirmada.`,
+    ``,
+    `*${fechaLarga(c.fecha)}*`,
+    `*${c.hora}*`,
+    `*Servicio:* ${c.servicio}`,
+    `*Código:* ${c.id}`,
+    ``,
+    `*Dónde:* Cowork Espacio Neura`,
+    `La Vista de San Eduardo (Ceibos)`,
+    `Edificio 100A, piso 1, oficina 106`,
+    `https://maps.app.goo.gl/vRaHERf4fRSgM3F39`,
+    ``,
+    `Te esperamos. Si necesitas reprogramar, escríbenos por aquí.`
+  ].join('\n');
+}
+
+/* ---------- Formulario ---------- */
+function cambiarPersonas(d){
+  personas = Math.min(5, Math.max(1, personas + d));
+  document.getElementById('personas').textContent = personas;
+  document.getElementById('menos').disabled = personas === 1;
+  document.getElementById('mas').disabled   = personas === 5;
+}
+
+async function pintarHorarios(){
+  const cont = document.getElementById('horarios');
+  const fecha = document.getElementById('fecha').value;
+  slotSel = '';
+  if(!fecha){ cont.innerHTML = '<p class="ayuda" style="grid-column:1/-1">Elige primero una fecha para ver los horarios.</p>'; return; }
+
+  const [a,m,d] = fecha.split('-').map(Number);
+  const dia = new Date(a, m-1, d).getDay();
+  if(!CONFIG.DIAS_HABILES.includes(dia)){
+    cont.innerHTML = '<p class="ayuda" style="grid-column:1/-1">Ese día no atendemos. Elige de lunes a viernes.</p>';
+    return;
+  }
+
+  const citas = await leer();
+  cont.innerHTML = bloques().map(h => {
+    const usados = citas.filter(c => c.fecha === fecha && c.hora === h).length;
+    const libres = CONFIG.CUPOS_POR_HORA - usados;
+    const lleno  = libres <= 0;
+    return `<label class="slot ${lleno?'lleno':''}">
+      <input type="radio" name="slot" value="${h}" ${lleno?'disabled':''} onchange="elegirSlot(this)">
+      <span class="hora">${h}</span>
+      <span class="cupo">${lleno ? 'Sin cupo' : libres + (libres===1?' cupo':' cupos')}</span>
+    </label>`;
+  }).join('');
+}
+
+function elegirSlot(el){
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('sel'));
+  el.closest('.slot').classList.add('sel');
+  slotSel = el.value;
+  limpiarAviso();
+}
+
+async function agendar(){
+  limpiarAviso();
+  const nombre   = document.getElementById('nombre').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const servicio = document.getElementById('servicio').value;
+  const fecha    = document.getElementById('fecha').value;
+  const nota     = document.getElementById('nota').value.trim();
+
+  if(nombre.length < 5)                  return error('Escribe tu nombre completo.');
+  if(limpiarTel(telefono).length < 12)   return error('Revisa el teléfono. Debe tener 10 dígitos, ej. 0991234567.');
+  if(!servicio)                          return error('Selecciona el servicio que te interesa.');
+  if(!fecha)                             return error('Selecciona la fecha de tu cita.');
+  if(!slotSel)                           return error('Selecciona un horario disponible.');
+
+  const btn = document.getElementById('btnAgendar');
+  btn.disabled = true; btn.textContent = 'Agendando…';
+
+  // Revalidar cupo justo antes de guardar
+  const citas  = await leer();
+  const usados = citas.filter(c => c.fecha === fecha && c.hora === slotSel).length;
+  if(usados >= CONFIG.CUPOS_POR_HORA){
+    btn.disabled = false; btn.textContent = 'Confirmar cita';
+    await pintarHorarios();
+    return error('Ese horario se acaba de llenar. Elige otro, por favor.');
+  }
+
+  const cita = {
+    id: generarCodigo(citas, fecha),
+    nombre, telefono, telefonoWA: limpiarTel(telefono),
+    personas, servicio, fecha, hora: slotSel, nota,
+    creada: new Date().toISOString()
+  };
+  await guardar(cita);
+  ultima = cita;
+
+  document.getElementById('resumen').innerHTML = `
+    <div><span>Código</span><span>${cita.id}</span></div>
+    <div><span>Nombre</span><span>${cita.nombre}</span></div>
+    <div><span>Fecha</span><span>${fechaLarga(cita.fecha)}</span></div>
+    <div><span>Hora</span><span>${cita.hora}</span></div>
+    <div><span>Personas</span><span>${cita.personas}</span></div>
+    <div><span>Servicio</span><span>${cita.servicio}</span></div>
+    <div><span>Lugar</span><span>Cowork Espacio Neura · Ed. 100A, piso 1, of. 106</span></div>`;
+
+  document.getElementById('cajaForm').style.display = 'none';
+  document.getElementById('confirm').classList.add('on');
+  document.getElementById('confirm').scrollIntoView({behavior:'smooth', block:'center'});
+  btn.disabled = false; btn.textContent = 'Confirmar cita';
+
+  // WhatsApp hacia Asesorantho
+  const url = enlaceWA(CONFIG.WA_ASESORANTHO, mensajeCita(cita));
+  document.getElementById('waEmpresa').onclick = () => window.open(url, '_blank');
+  window.open(url, '_blank');
+}
+
+function reiniciar(){
+  ['nombre','telefono','fecha','nota'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('servicio').value = '';
+  personas = 1; cambiarPersonas(0); slotSel = '';
+  document.getElementById('horarios').innerHTML = '<p class="ayuda" style="grid-column:1/-1">Elige primero una fecha para ver los horarios.</p>';
+  document.getElementById('confirm').classList.remove('on');
+  document.getElementById('cajaForm').style.display = 'block';
+  limpiarAviso();
+  document.getElementById('agendar').scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- Panel interno ---------- */
+function abrirAdmin(){ document.getElementById('modalAdmin').classList.add('on'); document.getElementById('clave').focus(); }
+function cerrarAdmin(){
+  document.getElementById('modalAdmin').classList.remove('on');
+  document.getElementById('login').style.display = 'block';
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('clave').value = '';
+  document.getElementById('avisoLogin').className = 'aviso';
+}
+function entrar(){
+  const a = document.getElementById('avisoLogin');
+  if(document.getElementById('clave').value !== CONFIG.CLAVE_ADMIN){
+    a.textContent = 'Clave incorrecta.'; a.className = 'aviso error'; return;
+  }
+  a.className = 'aviso';
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('panel').style.display = 'block';
+  pintarTabla();
+}
+async function pintarTabla(){
+  const filtro = document.getElementById('filtro').value;
+  let citas = await leer();
+  if(filtro) citas = citas.filter(c => c.fecha === filtro);
+  citas.sort((x,y) => (x.fecha + x.hora).localeCompare(y.fecha + y.hora));
+
+  const w = document.getElementById('tablaWrap');
+  if(!citas.length){
+    w.innerHTML = '<div class="vacio">Todavía no hay citas para mostrar.</div>';
+    return;
+  }
+  w.innerHTML = `<table>
+    <thead><tr><th>Código</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Teléfono</th><th>Pers.</th><th>Servicio</th><th>Nota</th><th></th></tr></thead>
+    <tbody>${citas.map(c => `<tr>
+      <td>${c.id}</td>
+      <td>${c.fecha}</td>
+      <td><b>${c.hora}</b></td>
+      <td>${c.nombre}</td>
+      <td><a href="https://wa.me/${c.telefonoWA}" target="_blank" rel="noopener">${c.telefono}</a></td>
+      <td>${c.personas}</td>
+      <td>${c.servicio}</td>
+      <td>${c.nota || '—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-mini btn-confirmar" onclick="confirmarACliente('${c.id}')">Confirmar</button>
+        <button class="btn-mini" onclick="cancelar('${c.id}')">Cancelar</button>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+async function confirmarACliente(id){
+  const c = (await leer()).find(x => x.id === id);
+  if(!c) return;
+  window.open(enlaceWA(c.telefonoWA, mensajeCliente(c)), '_blank');
+}
+async function cancelar(id){
+  if(!confirm('¿Cancelar la cita ' + id + '? El cupo vuelve a quedar libre.')) return;
+  await eliminar(id);
+  pintarTabla();
+}
+async function exportar(){
+  const citas = await leer();
+  if(!citas.length) return alert('No hay citas para exportar.');
+  const filas = [['Codigo','Fecha','Hora','Cliente','Telefono','Personas','Servicio','Nota','Registrada']];
+  citas.forEach(c => filas.push([c.id,c.fecha,c.hora,c.nombre,c.telefono,c.personas,c.servicio,c.nota||'',c.creada]));
+  const csv = '\uFEFF' + filas.map(f => f.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'citas-asesorantho.csv';
+  a.click();
+}
+
+/* ---------- Arranque ---------- */
+// Fecha local en formato YYYY-MM-DD. NO usar toISOString(): devuelve UTC y en
+// Ecuador (UTC-5) después de las 19:00 adelanta el día.
+function isoLocal(d){
+  return d.getFullYear() + '-'
+    + String(d.getMonth() + 1).padStart(2,'0') + '-'
+    + String(d.getDate()).padStart(2,'0');
+}
+
+// Si algo falla, que se vea en pantalla en vez de morir en silencio.
+window.onerror = function(msg, src, linea){
+  var a = document.getElementById('aviso');
+  if(a){ a.textContent = 'Error en la página: ' + msg + ' (línea ' + linea + ')'; a.className = 'aviso error'; }
+};
+
+(function(){
+  var hoy = new Date();
+  var max = new Date(); max.setDate(hoy.getDate() + CONFIG.DIAS_MAX);
+  var f = document.getElementById('fecha');
+  f.min = isoLocal(hoy);
+  f.max = isoLocal(max);
+
+  // Algunos navegadores móviles disparan 'input' y no 'change' al elegir fecha.
+  f.addEventListener('change', pintarHorarios);
+  f.addEventListener('input',  pintarHorarios);
+
+  cambiarPersonas(0);
+  document.getElementById('modalAdmin').addEventListener('click', function(e){
+    if(e.target.id === 'modalAdmin') cerrarAdmin();
+  });
+})();
+</script>
+</body>
+</html>
